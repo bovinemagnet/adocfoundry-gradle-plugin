@@ -21,7 +21,7 @@ class AdocFoundryPluginTest {
                 """);
 
         for (BuildResult result : project.runTwice("showToolVersion")) {
-            assertThat(result.getOutput()).contains("toolVersion=0.15.0");
+            assertThat(result.getOutput()).contains("toolVersion=0.16.0");
         }
     }
 }

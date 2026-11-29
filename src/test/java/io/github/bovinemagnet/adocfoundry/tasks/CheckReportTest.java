@@ -28,6 +28,37 @@ class CheckReportTest {
             ]
             """;
 
+    /** What adocfoundry-cli 0.16.0 printed for the broken-xref fixture, its root shortened. */
+    private static final String VERSIONED = """
+            {
+              "schema_version": 1,
+              "tool": {
+                "name": "adocfoundry-cli",
+                "version": "0.16.0"
+              },
+              "root": "/work/broken-xref",
+              "summary": {
+                "error": 0,
+                "warning": 1,
+                "info": 0
+              },
+              "diagnostics": [
+                {
+                  "path": "demo/modules/ROOT/pages/index.adoc",
+                  "range": {
+                    "start": 77,
+                    "end": 103
+                  },
+                  "line": 5,
+                  "column": 5,
+                  "severity": "warning",
+                  "code": "adoc.unresolved-xref-file",
+                  "message": "Unresolved AsciiDoc xref target: missing.adoc"
+                }
+              ]
+            }
+            """;
+
     @Test
     void readsTheSample() {
         List<Diagnostic> diagnostics = CheckReport.parse(SAMPLE);
@@ -52,8 +83,27 @@ class CheckReportTest {
     }
 
     @Test
-    void refusesWhatIsNotAnArray() {
-        assertThatThrownBy(() -> CheckReport.parse("{\"schema_version\": 2}"))
+    void readsTheVersionedReport() {
+        assertThat(CheckReport.parse(VERSIONED)).containsExactly(new Diagnostic(
+                "demo/modules/ROOT/pages/index.adoc", 5, 5, "warning", "adoc.unresolved-xref-file",
+                "Unresolved AsciiDoc xref target: missing.adoc"));
+        assertThat(CheckReport.parse("{\"schema_version\": 1, \"diagnostics\": []}")).isEmpty();
+    }
+
+    @Test
+    void refusesAnotherSchemaVersion() {
+        assertThatThrownBy(() -> CheckReport.parse("{\"schema_version\": 2, \"diagnostics\": []}"))
+                .isInstanceOf(GradleException.class)
+                .hasMessageContaining("schema_version 2");
+        assertThatThrownBy(() -> CheckReport.parse("{\"diagnostics\": []}"))
+                .isInstanceOf(GradleException.class);
+    }
+
+    @Test
+    void refusesWhatIsNotAReport() {
+        assertThatThrownBy(() -> CheckReport.parse("{\"schema_version\": 1}"))
+                .isInstanceOf(GradleException.class);
+        assertThatThrownBy(() -> CheckReport.parse("\"diagnostics\""))
                 .isInstanceOf(GradleException.class);
         assertThatThrownBy(() -> CheckReport.parse("[{"))
                 .isInstanceOf(GradleException.class);
