@@ -79,7 +79,7 @@ adocfoundry-cli pdf --profile <name> [<root>] [--output <file.pdf>] [--fail-on n
   - `code`;
   - `message`.
 
-  It is not versioned yet (AdocFoundry#807), so parse it leniently and ignore unknown fields.
+  It is not versioned yet (AdocFoundry#807), so parse it leniently and ignore unknown fields. From 0.16.0 it prints an object instead: `schema_version` (1), `tool`, `root`, `summary` and `diagnostics`, which holds these entries unchanged (§12).
 - **`audit --format json`** is versioned (`schema_version: 1`). `--format sarif` writes SARIF 2.1.0. `--output` writes the report to a file; only the report goes to standard output, and problems go to standard error.
 - **`pdf`**:
   - it prints `<output> (<n> pages)` on standard output, and warnings as `path:line: warning: message` on standard error;
@@ -171,7 +171,7 @@ On Linux, a binary that cannot start fails with a message naming the glibc 2.35 
 
 ```groovy
 adocfoundry {
-    toolVersion = '0.15.0'                    // Property<String>; default: the plugin's pinned version
+    toolVersion = '0.16.0'                    // Property<String>; default: the plugin's pinned version
     executable = file('/opt/adocfoundry-cli')  // RegularFileProperty; optional
     baseUrl = 'https://mirror.example/adocfoundry/releases/download'   // Property<String>; optional
     workspaceDir = layout.projectDirectory    // DirectoryProperty; default: the project directory, the folder opened in AdocFoundry (§4.4)
@@ -348,5 +348,6 @@ Record here, in the pull request that makes it, any departure from this specific
 - **PDF arguments** (WP 5). A component entry passes the root both as the positional argument and as `--root`, with `--component`; `--fail-on` is always passed, as its default `none` is the CLI's. With 0.15.0 these give the same bytes as `pdf <component-dir>` run in the workspace, which `pdfMatchesAdocFoundry` checks.
 - **A `theme` file is always an input** (WP 5), wherever it lies. One inside the workspace is then declared twice, which is harmless. A `fontsDir` is an `@InputDirectory` likewise. The PDF is deleted before the export, so a failed export leaves none behind.
 - **The user settings warning is logged by each PDF task that runs** (WP 5), not once per build, and reads the file only when the task executes.
-- **Profile coordinates need a version with 0.15.0** (WP 5). A profile with `component = "demo"` fails with "no Antora component `demo` in the workspace", though `--component demo` and a profile with `component = "latest@demo"` work. The `themed` fixture therefore uses `latest@demo`. Reported as AdocFoundry#817.
+- **Profile coordinates need a version with 0.15.0 and 0.16.0** (WP 5). A profile with `component = "demo"` fails with "no Antora component `demo` in the workspace", though `--component demo` and a profile with `component = "latest@demo"` work. The `themed` fixture therefore uses `latest@demo`. Reported as AdocFoundry#817, fixed after 0.16.0; set the fixture back to `demo` once `toolVersion` is a release with the fix.
+- **The default `toolVersion` is 0.16.0**, and `MINIMUM_TOOL_VERSION` stays 0.15.0, since no feature needs more yet. `CheckReport` reads both `check --format json` shapes: 0.16.0's object, whose `diagnostics` it takes, and 0.15.0's bare array. An object of any `schema_version` but 1 is refused with a message naming it, which `adocfoundryCheck` logs as a warning, the exit code still deciding the result. The 0.16.0 asset names the plugin uses are unchanged; its new `-musl` Linux archives are not used yet.
 - **Publishing** (WP 6). `com.gradle.plugin-publish` 2.2.1, the current release in November 2026, which also builds the sources and Javadoc jars. The id `io.github.bovinemagnet.adocfoundry` and the group `io.github.bovinemagnet` follow the Portal's convention for a plugin without an organisation: the author's GitHub id in reverse-domain form, with the group in the same namespace. `release.yml` runs CI on a `v<major>.<minor>.<patch>` tag, then `publishPlugins -PreleaseVersion=<version>`, with the Portal keys from the `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET` secrets. Without `releaseVersion` the version stays 0.0.0. `pluginMarkerIsPublishedLocally` publishes to `build/functional-test-repo` and applies the plugin from there by id and version.

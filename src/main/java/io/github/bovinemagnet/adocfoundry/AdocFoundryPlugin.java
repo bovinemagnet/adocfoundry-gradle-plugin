@@ -26,7 +26,7 @@ import org.gradle.language.base.plugins.LifecycleBasePlugin;
 public abstract class AdocFoundryPlugin implements Plugin<Project> {
 
     /** The CLI version this plugin release is tested with, used unless a build sets another. */
-    public static final String DEFAULT_TOOL_VERSION = "0.15.0";
+    public static final String DEFAULT_TOOL_VERSION = "0.16.0";
 
     /** Where AdocFoundry's releases are published. */
     public static final String DEFAULT_BASE_URL =

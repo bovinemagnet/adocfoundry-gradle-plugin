@@ -20,7 +20,7 @@ class AdocFoundryExtensionTest {
 
         AdocFoundryExtension extension = project.getExtensions().getByType(AdocFoundryExtension.class);
 
-        assertThat(extension.getToolVersion().get()).isEqualTo("0.15.0");
+        assertThat(extension.getToolVersion().get()).isEqualTo("0.16.0");
         assertThat(extension.getExecutable().isPresent()).isFalse();
         assertThat(extension.getBaseUrl().get())
                 .isEqualTo("https://github.com/bovinemagnet/AdocFoundry/releases/download");

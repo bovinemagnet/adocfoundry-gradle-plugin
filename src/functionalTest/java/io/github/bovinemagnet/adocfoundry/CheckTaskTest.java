@@ -2,6 +2,7 @@ package io.github.bovinemagnet.adocfoundry;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.bovinemagnet.adocfoundry.tasks.CheckReport;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,8 +30,9 @@ class CheckTaskTest {
         List<BuildResult> runs = project.runTwice("check");
 
         assertThat(runs.get(0).task(":adocfoundryCheck").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
-        assertThat(Files.readString(project.dir().resolve("build/reports/adocfoundry/check.json")).strip())
-                .isEqualTo("[]");
+        // The report is the CLI's own output, an object of schema_version 1 from 0.16.0.
+        assertThat(CheckReport.parse(Files.readString(project.dir().resolve("build/reports/adocfoundry/check.json"))))
+                .isEmpty();
     }
 
     @GradleVersionsTest
