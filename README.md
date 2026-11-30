@@ -51,7 +51,7 @@ adocfoundry {
 
 - **The workspace** is the project directory, the folder a writer opens in AdocFoundry. Set `workspaceDir` to change it.
 - **`check.failOn`** is `error` or `warning`. An unresolved xref is a warning: it is logged under the default, and fails the build under `warning`.
-- **`toolVersion`** chooses the CLI release (default 0.16.0; 0.15.0 is the oldest supported). **`executable`** runs a local `adocfoundry-cli` instead, and **`baseUrl`** points at a mirror of the releases. An `--offline` build uses the cache or `executable`.
+- **`toolVersion`** chooses the CLI release (default 0.17.0; 0.15.0 is the oldest supported). **`executable`** runs a local `adocfoundry-cli` instead, and **`baseUrl`** points at a mirror of the releases. An `--offline` build uses the cache or `executable`.
 - **Up to date.** The task reruns only when the workspace's files change. It leaves out the folders AdocFoundry leaves out by default: `.cache`, `.git`, `.zed`, `node_modules`, `build`, `target`, `dist`, `.idea` and `.gradle`, except `build`, `target` and `dist` inside a component's `modules` folder. A workspace's own `[workspace] ignore` list is not read, so a change in a folder it lists still reruns the task.
 - **Linux** binaries need glibc 2.35 or later (Ubuntu 22.04+, Debian 12+). On RHEL 8 or 9, Amazon Linux 2 or Alpine, set `executable` to a binary built for the system.
 
@@ -109,8 +109,8 @@ An entry may also set these, though normally they are left unset so that the wor
 
 These changes to AdocFoundry's CLI and releases make the plugin's contract firm:
 
-- [#806](https://github.com/bovinemagnet/AdocFoundry/issues/806): a standalone CLI archive for Windows.
-- [#807](https://github.com/bovinemagnet/AdocFoundry/issues/807): versioned `check` JSON output.
+- [#806](https://github.com/bovinemagnet/AdocFoundry/issues/806): a standalone CLI archive for Windows, which the plugin downloads from 0.17.0.
+- [#807](https://github.com/bovinemagnet/AdocFoundry/issues/807): versioned `check` JSON output, which the plugin reads from 0.16.0.
 - [#808](https://github.com/bovinemagnet/AdocFoundry/issues/808): `--format json` for exports.
 - [#809](https://github.com/bovinemagnet/AdocFoundry/issues/809): a `--timeout` option.
 - [#810](https://github.com/bovinemagnet/AdocFoundry/issues/810): a `--cache-dir` option for the diagram cache.

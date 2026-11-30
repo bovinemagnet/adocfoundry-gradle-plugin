@@ -99,11 +99,11 @@ Download URL: `<baseUrl>/v<version>/<asset>`. The default `baseUrl` is `https://
 | Linux / `amd64`, `x86_64` | `adocfoundry-cli-<v>-linux-x86_64.tar.gz` | `adocfoundry-cli` |
 | Linux / `aarch64`, `arm64` | `adocfoundry-cli-<v>-linux-aarch64.tar.gz` | `adocfoundry-cli` |
 | macOS / any | `adocfoundry-cli-<v>-macos-universal.tar.gz` | `adocfoundry-cli` |
-| Windows / `amd64`, `x86_64` | `AdocFoundry-<v>-windows-x64.zip` until AdocFoundry#806, then `adocfoundry-cli-<v>-windows-x64.zip` | `adocfoundry-cli.exe` |
-| Windows / `aarch64`, `arm64` | `AdocFoundry-<v>-windows-arm64.zip` until AdocFoundry#806, then `adocfoundry-cli-<v>-windows-arm64.zip` | `adocfoundry-cli.exe` |
+| Windows / `amd64`, `x86_64` | `adocfoundry-cli-<v>-windows-x64.zip` from 0.17.0; `AdocFoundry-<v>-windows-x64.zip` before | `adocfoundry-cli.exe` |
+| Windows / `aarch64`, `arm64` | `adocfoundry-cli-<v>-windows-arm64.zip` from 0.17.0; `AdocFoundry-<v>-windows-arm64.zip` before | `adocfoundry-cli.exe` |
 
 - Each archive keeps the binary at its top level, with `licenses/SCOWL.txt` and `licenses/THIRD-PARTY-NOTICES.txt` beside it.
-- The Windows application zip also holds the app, `adoc-ls.exe`, `adoc-mcp.exe`, `LICENSE` and `README.md`. Extract only `adocfoundry-cli.exe` and `licenses/`.
+- The Windows application zip, used before 0.17.0, also holds the app, `adoc-ls.exe`, `adoc-mcp.exe`, `LICENSE` and `README.md`. Extract only `adocfoundry-cli.exe` and `licenses/`.
 - `SHA256SUMS` sits beside the assets, in `sha256sum` format: `<hex>  <asset>` per line.
 - The Linux binaries are dynamically linked against glibc and need glibc 2.35 or later (Ubuntu 22.04+, Debian 12+). They do not run on RHEL 8 or 9, Amazon Linux 2 or Alpine (AdocFoundry#811).
 - The 0.15.0 Linux archive is 39 MB, and the binary 102 MB unpacked.
@@ -171,7 +171,7 @@ On Linux, a binary that cannot start fails with a message naming the glibc 2.35 
 
 ```groovy
 adocfoundry {
-    toolVersion = '0.16.0'                    // Property<String>; default: the plugin's pinned version
+    toolVersion = '0.17.0'                    // Property<String>; default: the plugin's pinned version
     executable = file('/opt/adocfoundry-cli')  // RegularFileProperty; optional
     baseUrl = 'https://mirror.example/adocfoundry/releases/download'   // Property<String>; optional
     workspaceDir = layout.projectDirectory    // DirectoryProperty; default: the project directory, the folder opened in AdocFoundry (§4.4)
@@ -328,8 +328,6 @@ After the first release, in any order:
 - Word, EPUB, Kindle and DocBook containers in the pattern of `pdfs`. EPUB sets `SOURCE_DATE_EPOCH` from the commit time, or `0` when there is no Git.
 - Adopt AdocFoundry#812 when released: log the CLI's `theme:` line at lifecycle level, and use its note in place of the plugin's own user-settings check.
 - Adopt AdocFoundry#807 (versioned `check` JSON), #808 (`--format json` from exports, to declare and verify outputs), #809 (`timeout` in the extension) and #810 (`--cache-dir` into `build/`, then drop the `.cache/**` exclusion) as each is released. Raise `MINIMUM_TOOL_VERSION` only when a feature needs it.
-- Once AdocFoundry#817 is fixed, set the `themed` fixture's `[pdf.profiles.guide]` back to `component = "demo"`, so the profile is tested with a coordinate without a version.
-- The standalone Windows asset once AdocFoundry#806 ships: pick it by `toolVersion`, falling back to the application zip for older versions.
 - Problems API reporting, once it is stable on the minimum Gradle version.
 - `@CacheableTask`, after a test shows byte-identical PDFs from two machines and documents the inputs that matter.
 
@@ -348,6 +346,7 @@ Record here, in the pull request that makes it, any departure from this specific
 - **PDF arguments** (WP 5). A component entry passes the root both as the positional argument and as `--root`, with `--component`; `--fail-on` is always passed, as its default `none` is the CLI's. With 0.15.0 these give the same bytes as `pdf <component-dir>` run in the workspace, which `pdfMatchesAdocFoundry` checks.
 - **A `theme` file is always an input** (WP 5), wherever it lies. One inside the workspace is then declared twice, which is harmless. A `fontsDir` is an `@InputDirectory` likewise. The PDF is deleted before the export, so a failed export leaves none behind.
 - **The user settings warning is logged by each PDF task that runs** (WP 5), not once per build, and reads the file only when the task executes.
-- **Profile coordinates need a version with 0.15.0 and 0.16.0** (WP 5). A profile with `component = "demo"` fails with "no Antora component `demo` in the workspace", though `--component demo` and a profile with `component = "latest@demo"` work. The `themed` fixture therefore uses `latest@demo`. Reported as AdocFoundry#817, fixed after 0.16.0; set the fixture back to `demo` once `toolVersion` is a release with the fix.
-- **The default `toolVersion` is 0.16.0**, and `MINIMUM_TOOL_VERSION` stays 0.15.0, since no feature needs more yet. `CheckReport` reads both `check --format json` shapes: 0.16.0's object, whose `diagnostics` it takes, and 0.15.0's bare array. An object of any `schema_version` but 1 is refused with a message naming it, which `adocfoundryCheck` logs as a warning, the exit code still deciding the result. The 0.16.0 asset names the plugin uses are unchanged; its new `-musl` Linux archives are not used yet.
+- **Profile coordinates need a version with 0.15.0 and 0.16.0** (WP 5). A profile with `component = "demo"` fails with "no Antora component `demo` in the workspace", though `--component demo` and a profile with `component = "latest@demo"` work. The `themed` fixture used `latest@demo` until the default `toolVersion` became 0.17.0, which has the fix (AdocFoundry#817); it now uses `demo`, so the profile is tested with a coordinate without a version.
+- **The default `toolVersion` was 0.16.0**, and `MINIMUM_TOOL_VERSION` stays 0.15.0, since no feature needs more yet. `CheckReport` reads both `check --format json` shapes: 0.16.0's object, whose `diagnostics` it takes, and 0.15.0's bare array. An object of any `schema_version` but 1 is refused with a message naming it, which `adocfoundryCheck` logs as a warning, the exit code still deciding the result. The 0.16.0 asset names the plugin uses are unchanged; its new `-musl` Linux archives are not used yet.
+- **The default `toolVersion` is 0.17.0.** From 0.17.0, Windows downloads `adocfoundry-cli-<v>-windows-<arch>.zip` (AdocFoundry#806), which holds `adocfoundry-cli.exe` and `licenses/` at its top level as the other archives do; for 0.15.0 and 0.16.0 it still takes the application zip. `ReleaseAssets` decides by the requested `toolVersion`, so a build pinned to an older release keeps working. The `-musl` Linux archives are still not used.
 - **Publishing** (WP 6). `com.gradle.plugin-publish` 2.2.1, the current release in November 2026, which also builds the sources and Javadoc jars. The id `io.github.bovinemagnet.adocfoundry` and the group `io.github.bovinemagnet` follow the Portal's convention for a plugin without an organisation: the author's GitHub id in reverse-domain form, with the group in the same namespace. `release.yml` runs CI on a `v<major>.<minor>.<patch>` tag, then `publishPlugins -PreleaseVersion=<version>`, with the Portal keys from the `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET` secrets. Without `releaseVersion` the version stays 0.0.0. `pluginMarkerIsPublishedLocally` publishes to `build/functional-test-repo` and applies the plugin from there by id and version.
