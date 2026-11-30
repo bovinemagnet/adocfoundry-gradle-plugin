@@ -98,6 +98,24 @@ An entry may also set these, though normally they are left unset so that the wor
 - `standards`: such as `['pdf-a-2a']`, added to the workspace's;
 - `failOn`: `none` (the default), `warning` or `error`, for export diagnostics such as a missing image. The PDF is written either way.
 
+## How fast it is
+
+AdocFoundry's own documentation at v0.17.0: one Antora component of 70 pages in three modules, with 39 Mermaid diagrams. Seconds, the median of the runs, through `./gradlew` on one machine.
+
+| Task | Cold | Warm | Up to date |
+|---|---|---|---|
+| `adocfoundryCheck` | 2.3 | 0.4 | 0.35 |
+| `antora`, the HTML site, failing on warnings | 4.4 | 2.3 | — |
+| `adocfoundryPdfDocs`, the component as one PDF (588 pages) | 5.6 | 3.7 | 0.36 |
+| `antora` with Antora Assembler, the site and the PDF (565 pages) | 19.6 | 17.4 | — |
+| `asciidoctor-pdf` alone, on Assembler's assembled source | — | 14.6 | — |
+
+- **Cold** is a new Gradle daemon with no outputs and no diagram cache; **warm** is a running daemon with the task made to run again; **up to date** is the plugin's task skipped by Gradle with nothing changed. Antora's task runs every time.
+- **First download.** The first `adocfoundryCheck` took 4.6 s, including downloading and verifying the CLI. The first `antora` took 13.6 s, including downloading Node.js, the npm packages and the UI bundle.
+- **The PDFs are not the same document.** AdocFoundry draws the Mermaid diagrams, while asciidoctor-pdf, without asciidoctor-diagram, prints their source; AdocFoundry's cold runs include drawing all 39. The page counts differ too.
+- **`check` is not a site build.** `antora` with `log.failure_level: warn` is the usual way to fail a build on broken references, but it also writes the HTML site, which `adocfoundryCheck` does not. The plugin does not replace the site build.
+- Each figure is the median of 3 cold and 5 warm runs; no run differed from its median by more than 0.8 s. Apple M4 Pro, 48 GB, macOS 27.2; Gradle 9.3.1 on Java 25; adocfoundry-cli 0.17.0; Antora 3.2.2 with `@antora/pdf-extension` 1.0.1 on Node.js 26.13.1; Asciidoctor PDF 2.3.15 on Ruby 4.0. Measured on 1 December 2026. [docs/measurements](docs/measurements) has the build, the script, the definitions and the raw results.
+
 ## Decisions
 
 - The CLI is downloaded from AdocFoundry's GitHub releases and verified against `SHA256SUMS`. A local executable or a mirror can be used instead.

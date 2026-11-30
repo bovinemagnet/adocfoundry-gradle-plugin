@@ -13,7 +13,7 @@ A Gradle plugin, `io.github.bovinemagnet.adocfoundry`, that runs `adocfoundry-cl
 
 Decisions already made are in §3; do not reopen them without asking. Departures go in §12, in the pull request that makes them.
 
-**Current state:** WP 1 (skeleton), WP 2 (tool provisioning), WP 3 (`adocfoundryCheck`), WP 4 (`adocfoundryAudit`), WP 5 (`pdfs`) and WP 6 (publishing) are done. WP 7, the measurements, is next.
+**Current state:** WP 1 (skeleton), WP 2 (tool provisioning), WP 3 (`adocfoundryCheck`), WP 4 (`adocfoundryAudit`), WP 5 (`pdfs`), WP 6 (publishing) and WP 7 (the measurements, in the README and `docs/measurements`) are done. The first release is next.
 
 ## Commands
 

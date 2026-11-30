@@ -1,0 +1,29 @@
+// WP 7: AdocFoundry's own docs (v0.17.0) through the plugin, Antora and Antora Assembler.
+// The plugin is applied from Maven local: run ./gradlew publishToMavenLocal in this repository first.
+plugins {
+    id 'org.antora' version '1.0.0'
+    id 'io.github.bovinemagnet.adocfoundry' version '0.0.0'
+}
+
+antora {
+    version = '3.2.2'
+    playbook = file(findProperty('playbook') ?: 'antora-playbook.yml')
+    options = [clean: true, fetch: true, stacktrace: true]
+    packages = [
+        '@antora/lunr-extension': '1.0.0-alpha.13',
+        '@sntke/antora-mermaid-extension': '0.0.13',
+        '@antora/pdf-extension': '1.0.1'
+    ]
+}
+
+node {
+    version = '26.13.1'
+}
+
+adocfoundry {
+    pdfs {
+        docs {
+            component = 'adocfoundry'
+        }
+    }
+}
