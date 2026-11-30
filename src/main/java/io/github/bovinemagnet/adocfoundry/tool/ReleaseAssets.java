@@ -8,13 +8,16 @@ import java.net.URI;
  */
 public final class ReleaseAssets {
 
+    /** The first release with a Windows archive of the CLI alone (AdocFoundry#806). */
+    static final ToolVersion WINDOWS_CLI_ARCHIVE = new ToolVersion(0, 17, 0);
+
     private ReleaseAssets() {}
 
     /**
      * The asset holding {@code adocfoundry-cli} for a platform.
      *
-     * <p>Windows has no standalone CLI archive yet (AdocFoundry#806), so the CLI comes from the
-     * application's zip.
+     * <p>On Windows, releases before 0.17.0 have no archive of the CLI alone (AdocFoundry#806), so
+     * for them the CLI comes from the application's zip.
      *
      * @param version the release version, such as {@code 0.15.0}
      * @param platform the platform
@@ -22,7 +25,10 @@ public final class ReleaseAssets {
      */
     public static String assetName(String version, Platform platform) {
         if (platform.os() == Platform.Os.WINDOWS) {
-            return "AdocFoundry-" + version + "-" + platform.id() + ".zip";
+            String archive = ToolVersion.parse(version).compareTo(WINDOWS_CLI_ARCHIVE) >= 0
+                    ? "adocfoundry-cli-"
+                    : "AdocFoundry-";
+            return archive + version + "-" + platform.id() + ".zip";
         }
         return "adocfoundry-cli-" + version + "-" + platform.id() + ".tar.gz";
     }

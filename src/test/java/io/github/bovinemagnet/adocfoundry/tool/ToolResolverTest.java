@@ -244,6 +244,23 @@ class ToolResolverTest {
     }
 
     @Test
+    void downloadsTheStandaloneWindowsZipFrom0170() {
+        String asset = "adocfoundry-cli-0.17.0-windows-x64.zip";
+        byte[] archive = zip(entries(
+                "licenses/SCOWL.txt", "scowl",
+                "adocfoundry-cli.exe", "cli"));
+        release.serve("v0.17.0/" + asset, archive)
+                .serve("v0.17.0/SHA256SUMS", (sha256(archive) + "  " + asset + "\n").getBytes(StandardCharsets.UTF_8));
+
+        Path binary = resolver(false, executable -> "adocfoundry-cli 0.17.0\n")
+                .resolve(new ToolRequest("0.17.0", release.baseUrl(), null, WINDOWS));
+
+        assertThat(binary)
+                .isEqualTo(gradleUserHome.resolve("caches/adocfoundry/0.17.0/windows-x64/adocfoundry-cli.exe"))
+                .hasContent("cli");
+    }
+
+    @Test
     void failsWhenTheArchiveHasNoCli() {
         publishLinux(tarGz(entries("licenses/SCOWL.txt", "scowl")));
 
