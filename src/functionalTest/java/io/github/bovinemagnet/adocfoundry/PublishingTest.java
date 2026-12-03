@@ -38,7 +38,7 @@ class PublishingTest {
                 """);
 
         for (BuildResult result : project.runTwice("showToolVersion", "tasks")) {
-            assertThat(result.getOutput()).contains("toolVersion=0.17.0").contains("adocfoundryCheck");
+            assertThat(result.getOutput()).contains("toolVersion=0.17.2").contains("adocfoundryCheck");
         }
     }
 }
